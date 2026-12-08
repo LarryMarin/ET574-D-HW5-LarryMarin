@@ -1,7 +1,7 @@
 import wx
-from WineVisualizerApp_scatter_bar import WineScatterBarApp
+from WineVisualizerApp import WineVisualizerApp
 
 if __name__ == "__main__":
     app = wx.App(False)
-    WineScatterBarApp()
+    WineVisualizerApp()
     app.MainLoop()
