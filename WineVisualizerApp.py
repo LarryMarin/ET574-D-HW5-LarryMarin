@@ -28,3 +28,41 @@ class WineVisualizerApp(wx.Frame):
 
         self.Centre()
         self.Show()
+
+    def on_open(self, event):
+        # 1. Ask the user to pick a file
+        with wx.FileDialog(self, "Open Wine data file",
+                           wildcard="Wine data (*.data;*.csv)|*.data;*.csv",
+                           style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST) as dialog:
+            if dialog.ShowModal() != wx.ID_OK:
+                return  # user pressed Cancel
+            path = dialog.GetPath()
+
+        # 2. Load the data and plot it
+        try:
+            df = pd.read_csv(path, header=None)
+            if df.shape[1] != 14:
+                raise ValueError("Expected 14 columns (class + 13 features).")
+            df.columns = COLUMNS
+
+            plt.figure(figsize=(7.5, 5))
+            # Draw one group of dots per cultivar (1, 2, 3)
+            for cultivar, group in df.groupby("cultivar"):
+                plt.scatter(group[FEATURE_X], group[FEATURE_Y],
+                            label=f"Cultivar {cultivar}", alpha=0.85)
+            plt.title("Wine: Alcohol vs Flavanoids")
+            plt.xlabel("Alcohol")
+            plt.ylabel("Flavanoids")
+            plt.grid(True, linestyle="--", alpha=0.3)
+            plt.legend(title="Cultivar")
+            plt.tight_layout()
+            plt.savefig("HW5.png")  # save before show() or the image can be blank
+            plt.show()
+        except Exception as e:
+            wx.MessageBox(f"Could not load/plot file:\n{e}", "Error", wx.OK | wx.ICON_ERROR)
+
+
+if __name__ == "__main__":
+    app = wx.App(False)
+    WineVisualizerApp()
+    app.MainLoop()
